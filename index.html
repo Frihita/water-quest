@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydra Hero: The Water Quest</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0012 0%, #2a0054 100%);
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Particle Background */
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: rgba(0, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 20s infinite linear;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            min-height: 600px;
+            position: relative;
+            perspective: 1000px;
+            z-index: 10;
+            margin: 20px 0;
+        }
+
+        /* Game Card */
+        .game-card {
+            width: 100%;
+            min-height: 600px;
+            background: linear-gradient(135deg, rgba(10, 0, 18, 0.95), rgba(42, 0, 84, 0.95));
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 18px;
+            padding: 2px;
+            background: linear-gradient(135deg, #00ffff, #ff69b4);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: -1;
+        }
+
+        /* Title Styles */
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #00ffff, #ff69b4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .theme-line {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            font-weight: 300;
+            font-style: italic;
+            color: #e9c46a;
+        }
+
+        /* Glass Container */
+        .glass-container {
+            position: relative;
+            width: 200px;
+            height: 300px;
+            margin: 20px 0 40px;
+        }
+
+        .glass {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px 10px 80px 80px;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, rgba(0, 200, 255, 0.8), rgba(0, 100, 255, 0.9));
+            border-radius: 0 0 80px 80px;
+            transition: height 0.5s ease, background 0.5s ease;
+            overflow: hidden;
+        }
+
+        .water.ice-mode {
+            background: linear-gradient(180deg, rgba(200, 230, 255, 0.8), rgba(150, 200, 255, 0.9));
+        }
+
+        .water::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translateX(-50%) translateY(-50%);
+            animation: waterWave 3s infinite ease-in-out;
+        }
+
+        @keyframes waterWave {
+            0%, 100% {
+                transform: translateX(-50%) translateY(-50%) scaleX(1);
+            }
+            50% {
+                transform: translateX(-50%) translateY(-50%) scaleX(1.1);
+            }
+        }
+
+        .bubbles {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .progress-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            opacity: 0.8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #ff69b4);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Button Styles */
+        .sip-button {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #00ffff, #ff69b4);
+            color: #0a0012;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .sip-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .sip-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .sip-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .sip-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Success Message */
+        .success-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .success-message.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .success-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #00ffff, #ff69b4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .success-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .play-again-button {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #00ffff, #ff69b4);
+            color: #0a0012;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .play-again-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Burst Animation */
+        .burst {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.8) 0%, rgba(0, 255, 255, 0) 70%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .burst.animate {
+            animation: burst 1s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Ice Mode Indicator */
+        .ice-mode-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 5px 15px;
+            background: rgba(200, 230, 255, 0.2);
+            border: 1px solid rgba(200, 230, 255, 0.5);
+            border-radius: 20px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            color: rgba(200, 230, 255, 0.9);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .ice-mode-indicator.show {
+            opacity: 1;
+        }
+
+        /* Instructions */
+        .instructions {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        @media (max-width: 540px) {
+            .game-container {
+                max-width: 100%;
+            }
+            
+            .game-title {
+                font-size: 1.5rem;
+            }
+            
+            .glass-container {
+                width: 150px;
+                height: 225px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div id="particleContainer"></div>
+
+    <!-- Main Game Container -->
+    <div class="game-container">
+        <div class="game-card">
+            <h1 class="game-title">Hydra Hero: The Water Quest</h1>
+            <p class="theme-line">Hydrate to level up your glow.</p>
+            
+            <!-- Ice Mode Indicator -->
+            <div class="ice-mode-indicator" id="iceModeIndicator">
+                ❄️ Ice Mode Activated
+            </div>
+            
+            <!-- Glass Container -->
+            <div class="glass-container">
+                <div class="glass">
+                    <div class="water" id="water">
+                        <div class="bubbles" id="bubbles"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Hydration Level</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <!-- Sip Button -->
+            <button class="sip-button" id="sipButton">Sip</button>
+            
+            <!-- Instructions -->
+            <p class="instructions">Tap "Sip" to fill your glass. Try tapping rhythmically to unlock a secret mode!</p>
+            
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage">
+                <h2 class="success-title">Hydra Hero Unlocked!</h2>
+                <p class="success-text">You just hydrated your way to greatness.</p>
+                <button class="play-again-button" id="playAgainButton">Play Again</button>
+            </div>
+            
+            <!-- Burst Animation -->
+            <div class="burst" id="burst"></div>
+        </div>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const container = document.getElementById('particleContainer');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // Game variables
+        let hydrationLevel = 0;
+        let isGameComplete = false;
+        let tapTimes = [];
+        let iceMode = false;
+
+        // DOM elements
+        const water = document.getElementById('water');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const sipButton = document.getElementById('sipButton');
+        const successMessage = document.getElementById('successMessage');
+        const playAgainButton = document.getElementById('playAgainButton');
+        const burst = document.getElementById('burst');
+        const iceModeIndicator = document.getElementById('iceModeIndicator');
+        const bubbles = document.getElementById('bubbles');
+
+        // Create bubbles
+        function createBubbles() {
+            // Clear existing bubbles
+            bubbles.innerHTML = '';
+            
+            // Create new bubbles based on hydration level
+            const bubbleCount = Math.floor(hydrationLevel / 10);
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                
+                // Random size and position
+                const size = Math.random() * 10 + 5;
+                const left = Math.random() * 90 + 5;
+                const bottom = Math.random() * 90 + 5;
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${left}%`;
+                bubble.style.bottom = `${bottom}%`;
+                
+                // Animation
+                const duration = Math.random() * 3 + 2;
+                const delay = Math.random() * 2;
+                
+                bubble.style.animation = `floatBubble ${duration}s infinite ease-in-out ${delay}s`;
+                bubble.style.opacity = '0.7';
+                
+                bubbles.appendChild(bubble);
+            }
+        }
+
+        // Add CSS animation for bubbles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes floatBubble {
+                0% {
+                    transform: translateY(0);
+                    opacity: 0.7;
+                }
+                50% {
+                    transform: translateY(-20px);
+                    opacity: 0.9;
+                }
+                100% {
+                    transform: translateY(0);
+                    opacity: 0.7;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Sip button click handler
+        sipButton.addEventListener('click', function() {
+            if (isGameComplete) return;
+            
+            // Track tap times for ice mode detection
+            const now = Date.now();
+            tapTimes.push(now);
+            
+            // Keep only the last 5 taps
+            if (tapTimes.length > 5) {
+                tapTimes.shift();
+            }
+            
+            // Check if taps are rhythmic (within 200-800ms of each other)
+            if (tapTimes.length >= 5) {
+                let isRhythmic = true;
+                for (let i = 1; i < tapTimes.length; i++) {
+                    const interval = tapTimes[i] - tapTimes[i-1];
+                    if (interval < 200 || interval > 800) {
+                        isRhythmic = false;
+                        break;
+                    }
+                }
+                
+                if (isRhythmic && !iceMode) {
+                    activateIceMode();
+                }
+            }
+            
+            // Increase hydration level
+            hydrationLevel = Math.min(hydrationLevel + 10, 100);
+            updateUI();
+            
+            // Check if game is complete
+            if (hydrationLevel >= 100) {
+                completeGame();
+            }
+        });
+
+        // Update UI
+        function updateUI() {
+            // Update water level
+            water.style.height = `${hydrationLevel}%`;
+            
+            // Update progress bar
+            progressFill.style.width = `${hydrationLevel}%`;
+            progressPercent.textContent = `${hydrationLevel}%`;
+            
+            // Update bubbles
+            createBubbles();
+        }
+
+        // Activate ice mode
+        function activateIceMode() {
+            iceMode = true;
+            water.classList.add('ice-mode');
+            iceModeIndicator.classList.add('show');
+            
+            // Show a subtle notification
+            setTimeout(() => {
+                iceModeIndicator.classList.remove('show');
+                setTimeout(() => {
+                    iceModeIndicator.classList.add('show');
+                    setTimeout(() => {
+                        iceModeIndicator.classList.remove('show');
+                    }, 2000);
+                }, 500);
+            }, 500);
+        }
+
+        // Complete game
+        function completeGame() {
+            isGameComplete = true;
+            sipButton.disabled = true;
+            
+            // Trigger burst animation
+            burst.classList.add('animate');
+            
+            // Show success message after burst animation
+            setTimeout(() => {
+                successMessage.classList.add('show');
+            }, 500);
+        }
+
+        // Play again
+        playAgainButton.addEventListener('click', function() {
+            // Reset game state
+            hydrationLevel = 0;
+            isGameComplete = false;
+            tapTimes = [];
+            iceMode = false;
+            
+            // Reset UI
+            water.classList.remove('ice-mode');
+            iceModeIndicator.classList.remove('show');
+            successMessage.classList.remove('show');
+            burst.classList.remove('animate');
+            sipButton.disabled = false;
+            
+            updateUI();
+        });
+    </script>
+</body>
+</html>
